@@ -1,0 +1,23 @@
+{
+  "name": "latin-lerner",
+  "version": "1.0.0",
+  "description": "A website to learn latin words and phrases!",
+  "homepage": "https://github.com/pieti30tv/latin-lerner#readme",
+  "bugs": {
+    "url": "https://github.com/pieti30tv/latin-lerner/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pieti30tv/latin-lerner.git"
+  },
+  "license": "MIT",
+  "author": "Julian Clement",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "vite": "^8.4.4"
+  }
+}
