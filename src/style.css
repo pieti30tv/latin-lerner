@@ -1,0 +1,91 @@
+body {
+  background-color: hsl(40, 100%, 97%);
+  position: flex;
+}
+
+/* fade-in on load animation */
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: fadeIn 0.6s ease forwards;
+  animation-delay: calc(var(--i) * 120ms);
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* elements */
+
+.element-cont {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: flex;
+}
+
+.info-cont {
+  justify-self: center;
+  padding: 16px;
+  width: fit-content;
+  border: 2px solid gray;
+}
+
+#search {
+  margin-bottom: 25px;
+}
+
+h1 {
+  font-family: "Libre Franklin", "Franklin Gothic Heavy", Arial, sans-serif;
+  font-weight: 900;
+  font-size: 50px;
+  position: flex;
+}
+
+button {
+  font-family: "Libre Franklin", "Franklin Gothic Heavy", Arial, sans-serif;
+  background-color: hsl(49, 77%, 66%);
+  border: none;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  padding-left: 20px;
+  padding-right: 20px;
+  border-radius: 10px;
+  margin: 5px;
+  position: flex;
+}
+
+button:hover {
+  background-color: hsl(49, 77%, 66%, 0.824);
+  cursor: pointer;
+}
+
+button:active {
+  background-color: hsl(49, 63%, 62%, 0.824);
+}
+
+input {
+  font-family: "Libre Franklin", "Franklin Gothic Heavy", Arial, sans-serif;
+  margin: 10px;
+  border: 1px solid gray;
+  border-radius: 15px;
+  padding: 5px;
+  padding-left: 10px;
+  padding-right: 10px;
+  position: flex;
+}
+
+input:focus {
+  outline: none;
+  border: 1px solid hsl(49, 77%, 33%);
+  box-shadow: 0 0 5px hsl(49, 77%, 33%);
+}
+
+::selection {
+  background: hsl(49, 77%, 33%);
+  color: #fff;
+}
