@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Julis Latin Trainer</title>
+    <title>Julis Latein Trainer</title>
     <link rel="stylesheet" href="src/style.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,19 +11,54 @@
       href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;800;900&display=swap"
       rel="stylesheet"
     />
+    <script defer src="src/index.js"></script>
   </head>
   <body>
+    <nav class="menu-container">
+      <!-- burger menu -->
+      <input type="checkbox" aria-label="Toggle menu" />
+      <span></span>
+      <span></span>
+      <span></span>
+
+      <!-- logo -->
+      <a href="#" class="menu-logo">
+        <img
+          src="https://wweb.dev/resources/navigation-generator/logo-placeholder.png"
+          alt="Latein Trainer"
+        />
+      </a>
+
+      <!-- menu items -->
+      <div class="menu">
+        <ul>
+          <li>
+            <a href="#home"> Home </a>
+          </li>
+          <li>
+            <a href="#pricing"> Pricing </a>
+          </li>
+          <li>
+            <a href="#tables"> Flexiertabellen </a>
+          </li>
+          <li>
+            <a href="#docs"> Docs </a>
+          </li>
+        </ul>
+        <ul></ul>
+      </div>
+    </nav>
     <header>
       <div class="element-cont">
-        <h1 class="font-header fade-in">Latin Trainer</h1>
+        <h1 class="font-header fade-in">Latein Trainer</h1>
       </div>
       <div class="element-cont" id="search">
         <input type="text" class="fade-in" , style="--i: 1" />
-        <button class="fade-in" , style="--i: 2">Search</button>
+        <button class="fade-in" style="--i: 2" id="btn-temp">Suchen</button>
       </div>
     </header>
     <main class="main">
-      <div class="element-cont info-cont">
+      <div class="element-cont info-cont hideable-search hidden" id="info1">
         Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint
         dignissimos architecto quidem nihil vitae explicabo voluptas
         reprehenderit, nemo eos veritatis accusantium molestiae nulla
