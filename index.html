@@ -1,74 +1,48 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Julis Latein Trainer</title>
-    <link rel="stylesheet" href="src/style.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;800;900&display=swap"
-      rel="stylesheet"
-    />
-    <script defer src="src/index.js"></script>
+    <meta name="description" content="Lateinisch-deutsches Wörterbuch mit Aussprache, Formen und Grammatik." />
+    <meta name="theme-color" content="#232323" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/index.js"></script>
   </head>
   <body>
-    <nav class="menu-container">
-      <!-- burger menu -->
-      <input type="checkbox" aria-label="Toggle menu" />
-      <span></span>
-      <span></span>
-      <span></span>
-
-      <!-- logo -->
-      <a href="#" class="menu-logo">
-        <img
-          src="https://wweb.dev/resources/navigation-generator/logo-placeholder.png"
-          alt="Latein Trainer"
-        />
-      </a>
-
-      <!-- menu items -->
-      <div class="menu">
-        <ul>
-          <li>
-            <a href="#home"> Home </a>
-          </li>
-          <li>
-            <a href="#pricing"> Pricing </a>
-          </li>
-          <li>
-            <a href="#tables"> Flexiertabellen </a>
-          </li>
-          <li>
-            <a href="#docs"> Docs </a>
-          </li>
-        </ul>
-        <ul></ul>
+    <!--KOPF-->
+    <main id="inhalt" class="seite">
+      <div class="suchkopf umblaettern">
+        <h1>Latein Trainer</h1>
+        <form id="suche" role="search" action="/">
+          <label for="suchfeld">Lateinisches oder deutsches Wort</label>
+          <div class="suchzeile">
+            <div class="feld">
+              <input
+                id="suchfeld"
+                name="q"
+                type="search"
+                autocomplete="off"
+                autocapitalize="none"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="search"
+                role="combobox"
+                aria-expanded="false"
+                aria-autocomplete="list"
+                aria-controls="vorschlaege"
+              />
+              <ul id="vorschlaege" role="listbox" aria-label="Vorschläge" hidden></ul>
+            </div>
+            <button type="submit">Suchen</button>
+          </div>
+        </form>
       </div>
-    </nav>
-    <header>
-      <div class="element-cont">
-        <h1 class="font-header fade-in">Latein Trainer</h1>
-      </div>
-      <div class="element-cont" id="search">
-        <input type="text" class="fade-in" , style="--i: 1" />
-        <button class="fade-in" style="--i: 2" id="btn-temp">Suchen</button>
-      </div>
-    </header>
-    <main class="main">
-      <div class="element-cont info-cont hideable-search hidden" id="info1">
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint
-        dignissimos architecto quidem nihil vitae explicabo voluptas
-        reprehenderit, nemo eos veritatis accusantium molestiae nulla
-        repudiandae maiores, quo sapiente temporibus placeat dolore.
-      </div>
+      <p id="status" class="nur-screenreader" role="status"></p>
+      <div id="ergebnis"></div>
+      <noscript><p>Für die Suche braucht es JavaScript. Die <a href="/tabellen.html">Tabellen</a> und die <a href="/grammatik.html">Grammatik</a> funktionieren auch ohne.</p></noscript>
     </main>
-    <footer>
-      <div class="container">
-        <p>Copyright <span id="copyright"></span> by Julian Clement</p>
-      </div>
-    </footer>
+    <!--FUSS-->
   </body>
 </html>

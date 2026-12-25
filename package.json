@@ -13,14 +13,18 @@
   "license": "MIT",
   "author": "Julian Clement",
   "type": "module",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "data": "node scripts/data/build.js"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "vite": "^8.4.4"
+    "@fontsource-variable/libre-franklin": "^5.3.1"
   }
 }

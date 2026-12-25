@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grammatik – Julis Latein Trainer</title>
+    <meta name="description" content="Lateinische Grammatik einfach erklärt, mit Merkhilfen und Beispielen." />
+    <meta name="theme-color" content="#232323" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/rahmen.js"></script>
+  </head>
+  <body>
+    <!--KOPF-->
+    <main id="inhalt" class="seite mit-inhalt">
+      <div class="seitenkopf umblaettern">
+        <h1>Grammatik</h1>
+        <p>Kurz erklärt, von den Grundlagen bis zum Ablativus absolutus. Das Wichtigste steht jeweils unter „Merke“.</p>
+      </div>
+      <nav class="inhalt" aria-label="Inhalt">
+        <h2>Inhalt</h2>
+        <ul>
+          <li>
+            <a href="#grundlagen">Grundlagen</a>
+            <ul>
+              <li><a href="#aussprache">Aussprache und Betonung</a></li>
+              <li><a href="#faelle">Die sechs Fälle</a></li>
+              <li><a href="#genus">Genus und Übereinstimmung</a></li>
+              <li><a href="#verbformen">Verben und Personen</a></li>
+              <li><a href="#zeiten">Die Zeiten</a></li>
+              <li><a href="#modus">Indikativ und Konjunktiv</a></li>
+              <li><a href="#aktiv-passiv">Aktiv und Passiv</a></li>
+            </ul>
+          </li>
+          <li>
+            <a href="#satzbau">Für Fortgeschrittene</a>
+            <ul>
+              <li><a href="#deponentien">Deponentien</a></li>
+              <li><a href="#partizipien">Partizipien</a></li>
+              <li><a href="#aci">AcI: Akkusativ mit Infinitiv</a></li>
+              <li><a href="#ablativus-absolutus">Ablativus absolutus</a></li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+      <div class="abschnitte">
+        <section>
+          <h2 id="grundlagen">Grundlagen</h2>
+          <section class="thema">
+            <h3 id="aussprache">Aussprache und Betonung</h3>
+            <p>
+              Im klassischen Latein wird fast alles so gesprochen, wie es geschrieben ist. Ein Strich über einem Vokal,
+              das Längenzeichen, bedeutet: Dieser Vokal wird lang gesprochen. In alten Texten steht der Strich nicht, er
+              ist eine Lernhilfe.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Bei zwei Silben wird die erste betont. Bei drei oder mehr Silben wird die
+              vorletzte betont, wenn sie lang ist, sonst die drittletzte.
+            </p>
+            <p>
+              Eine Silbe ist lang, wenn sie einen langen Vokal oder einen Doppelvokal wie ae oder au enthält oder wenn
+              auf den Vokal mindestens zwei Konsonanten folgen.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">a·<strong>mā</strong>·re, <strong>do</strong>·mi·nus, pu·<strong>el</strong>·la</span
+              >lieben, der Herr, das Mädchen
+            </blockquote>
+            <div class="tabelle" tabindex="0" role="region" aria-label="Aussprache einzelner Buchstaben">
+              <table class="text">
+                <thead>
+                  <tr>
+                    <td>Buchstabe</td>
+                    <th scope="col">Klassische Aussprache</th>
+                    <th scope="col">Beispiel</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">c</th>
+                    <td>immer wie k</td>
+                    <td lang="la">Cicerō, gesprochen Kikero</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">v</th>
+                    <td>wie englisches w</td>
+                    <td lang="la">vīnum</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">ae</th>
+                    <td>wie ai in Kaiser</td>
+                    <td lang="la">Caesar</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">oe</th>
+                    <td>wie eu in heute</td>
+                    <td lang="la">poena</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">i vor Vokal am Wortanfang</th>
+                    <td>wie j</td>
+                    <td lang="la">iūstus</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">qu</th>
+                    <td>wie kw, in einem Laut</td>
+                    <td lang="la">aqua</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">ti</th>
+                    <td>immer wie ti, nie wie zi</td>
+                    <td lang="la">nātiō</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              In der Schule, in der Kirche und in Liedern hört man oft eine andere Aussprache, zum Beispiel c vor e und
+              i wie z. Beides ist verbreitet. Das Wörterbuch zeigt die klassische Aussprache.
+            </p>
+          </section>
+          <section class="thema">
+            <h3 id="faelle">Die sechs Fälle</h3>
+            <p>
+              Ein Fall (lateinisch Kasus) zeigt, welche Aufgabe ein Nomen im Satz hat. Ein Nomen ist ein Hauptwort wie
+              „Haus“ oder „Freund“. Im Deutschen erkennt man den Fall meist am Artikel: der, des, dem, den. Latein hat
+              keinen Artikel. Dort zeigt die Endung den Fall.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Achte zuerst auf die Endungen, nicht auf die Wortstellung. Sie sagen dir, wer
+              etwas tut und wem es geschieht.
+            </p>
+            <div class="tabelle" tabindex="0" role="region" aria-label="Die sechs Fälle">
+              <table class="text">
+                <thead>
+                  <tr>
+                    <td>Fall</td>
+                    <th scope="col">Frage</th>
+                    <th scope="col">Beispiel</th>
+                    <th scope="col">Übersetzung</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Nominativ</th>
+                    <td>Wer oder was?</td>
+                    <td lang="la">dominus</td>
+                    <td>der Herr</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Genitiv</th>
+                    <td>Wessen?</td>
+                    <td lang="la">dominī</td>
+                    <td>des Herrn</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Dativ</th>
+                    <td>Wem?</td>
+                    <td lang="la">dominō</td>
+                    <td>dem Herrn</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Akkusativ</th>
+                    <td>Wen oder was?</td>
+                    <td lang="la">dominum</td>
+                    <td>den Herrn</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Vokativ</th>
+                    <td>Anrede</td>
+                    <td lang="la">domine!</td>
+                    <td>Herr!</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Ablativ</th>
+                    <td>Womit? Wodurch? Wo? Wann?</td>
+                    <td lang="la">cum dominō</td>
+                    <td>mit dem Herrn</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Den Ablativ gibt es im Deutschen nicht. Er übernimmt viele Aufgaben, für die wir ein kleines Wort wie
+              „mit“, „durch“, „von“ oder „in“ brauchen. Diese kleinen Wörter heissen Präpositionen.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">Puella dominum videt.</span>Das Mädchen sieht den Herrn.
+            </blockquote>
+            <blockquote class="beispiel">
+              <span lang="la">Puellam dominus videt.</span>Der Herr sieht das Mädchen.
+            </blockquote>
+            <blockquote class="beispiel"><span lang="la">Gladiō pugnat.</span>Er kämpft mit dem Schwert.</blockquote>
+            <p>
+              Wie man alle Fälle bildet, nennt man Deklination. Es gibt fünf Muster:
+              <a href="/tabellen.html#deklination-1">1.</a>, <a href="/tabellen.html#deklination-2">2.</a>,
+              <a href="/tabellen.html#deklination-3">3.</a>, <a href="/tabellen.html#deklination-4">4.</a> und
+              <a href="/tabellen.html#deklination-5">5. Deklination</a>.
+            </p>
+          </section>
+          <section class="thema">
+            <h3 id="genus">Genus und Übereinstimmung</h3>
+            <p>
+              Jedes Nomen hat ein Genus, also ein grammatisches Geschlecht: Maskulinum (männlich), Femininum (weiblich)
+              oder Neutrum (sächlich). Es stimmt oft nicht mit dem deutschen überein. Lerne deshalb zu jedem Nomen den
+              Genitiv und das Genus mit.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Ein Adjektiv, also ein Eigenschaftswort, richtet sich nach seinem Nomen in Fall,
+              Zahl und Genus. Die Endungen müssen aber nicht gleich aussehen.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">puella bona, agricola bonus, rēx bonus</span>das gute Mädchen, der gute Bauer, der gute
+              König
+            </blockquote>
+            <i lang="la">Agricola</i> endet auf -a, ist aber ein Maskulinum. Darum heisst es <i lang="la">bonus</i>. Die
+            Formen stehen bei den <a href="/tabellen.html#adjektive">Adjektiven</a>.
+          </section>
+          <section class="thema">
+            <h3 id="verbformen">Verben und Personen</h3>
+            <p>
+              Ein Verb ist ein Tätigkeitswort. Im Lateinischen steckt die Person schon in der Endung. Wörter wie „ich“
+              oder „du“ lässt man deshalb meistens weg.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Die Personalendungen im Aktiv sind -ō oder -m, -s, -t, -mus, -tis, -nt. Im Passiv
+              sind es -r, -ris, -tur, -mur, -minī, -ntur.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">amō, amās, amat, amāmus, amātis, amant</span>ich liebe, du liebst, er liebt, wir lieben,
+              ihr liebt, sie lieben
+            </blockquote>
+            <p>
+              Im Wörterbuch stehen bei jedem Verb die Stammformen, zum Beispiel
+              <i lang="la">amō, amāre, amāvī, amātum</i>. Aus diesen vier Formen kann man alle anderen bilden. Welche
+              Endungen ein Verb hat, nennt man seine Konjugation. Es gibt die
+              <a href="/tabellen.html#konjugation-a">a-</a>, <a href="/tabellen.html#konjugation-e">e-</a>,
+              <a href="/tabellen.html#konjugation-i">i-</a>,
+              <a href="/tabellen.html#konjugation-k">konsonantische</a> und
+              <a href="/tabellen.html#konjugation-g">gemischte Konjugation</a>.
+            </p>
+          </section>
+          <section class="thema">
+            <h3 id="zeiten">Die Zeiten</h3>
+            <p>
+              Latein hat sechs Zeiten. Drei werden vom Präsensstamm gebildet, drei vom Perfektstamm. Der Stamm ist der
+              Teil des Wortes, an den die Endungen kommen.
+            </p>
+            <div class="tabelle" tabindex="0" role="region" aria-label="Die sechs Zeiten">
+              <table class="text">
+                <thead>
+                  <tr>
+                    <td>Zeit</td>
+                    <th scope="col">Bedeutung</th>
+                    <th scope="col">Beispiel</th>
+                    <th scope="col">Übersetzung</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Präsens</th>
+                    <td>Gegenwart</td>
+                    <td lang="la">amat</td>
+                    <td>er liebt</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Imperfekt</th>
+                    <td>Vergangenheit: Dauer oder Gewohnheit</td>
+                    <td lang="la">amābat</td>
+                    <td>er liebte</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Futur I</th>
+                    <td>Zukunft</td>
+                    <td lang="la">amābit</td>
+                    <td>er wird lieben</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Perfekt</th>
+                    <td>Vergangenheit: einmalig, abgeschlossen</td>
+                    <td lang="la">amāvit</td>
+                    <td>er liebte, er hat geliebt</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Plusquamperfekt</th>
+                    <td>Vorvergangenheit</td>
+                    <td lang="la">amāverat</td>
+                    <td>er hatte geliebt</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Futur II</th>
+                    <td>in der Zukunft abgeschlossen</td>
+                    <td lang="la">amāverit</td>
+                    <td>er wird geliebt haben</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="merke">
+              <strong>Merke:</strong> Das Imperfekt beschreibt, was andauerte oder immer wieder geschah. Das Perfekt
+              erzählt, was dann geschah.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">Puella dormiēbat. Subitō pater vēnit.</span>Das Mädchen schlief. Plötzlich kam der Vater.
+            </blockquote>
+            <p>Alle Formen findest du bei den <a href="/tabellen.html#verben">Verben</a>.</p>
+          </section>
+          <section class="thema">
+            <h3 id="modus">Indikativ und Konjunktiv</h3>
+            <p>
+              Der Indikativ ist die Wirklichkeitsform: Etwas ist so. Der Konjunktiv ist die Möglichkeitsform: Etwas
+              soll, könnte oder möge so sein.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Im Hauptsatz drückt der Konjunktiv meist einen Wunsch oder eine Aufforderung aus.
+              Im Nebensatz steht er oft nur wegen des Einleitungsworts und wird dann mit dem Indikativ übersetzt.
+            </p>
+            <blockquote class="beispiel"><span lang="la">Gaudeāmus!</span>Freuen wir uns!</blockquote>
+            <blockquote class="beispiel">
+              <span lang="la">Venit, ut amīcum videat.</span>Er kommt, damit er den Freund sieht.
+            </blockquote>
+            <blockquote class="beispiel">
+              <span lang="la">Cum pater venīret, puella dormiēbat.</span>Als der Vater kam, schlief das Mädchen.
+            </blockquote>
+            <p>
+              Häufige Einleitungswörter mit Konjunktiv sind <i lang="la">ut</i> (damit, dass, sodass),
+              <i lang="la">nē</i> (damit nicht) und <i lang="la">cum</i> (als, weil, obwohl). Zum Vergleich der Formen:
+              <a href="/tabellen.html#konjugation-a">a-Konjugation</a>.
+            </p>
+          </section>
+          <section class="thema">
+            <h3 id="aktiv-passiv">Aktiv und Passiv</h3>
+            <p>
+              Im Aktiv tut jemand etwas. Im Passiv wird mit jemandem etwas getan. Das Deutsche braucht dafür das
+              Hilfsverb „werden“. Latein hat eigene Endungen.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Wer im Passiv handelt, steht im Ablativ. Bei Personen steht ā oder ab davor, bei
+              Dingen nicht.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">Dominus servum vocat.</span>Der Herr ruft den Sklaven.
+            </blockquote>
+            <blockquote class="beispiel">
+              <span lang="la">Servus ā dominō vocātur.</span>Der Sklave wird vom Herrn gerufen.
+            </blockquote>
+            <p>
+              In Perfekt, Plusquamperfekt und Futur II besteht das Passiv aus zwei Wörtern, dem Partizip und einer Form
+              von <i lang="la">esse</i> (sein). Das Partizip richtet sich nach dem Subjekt, also nach dem Wort, das auf
+              „Wer oder was?“ antwortet.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">Servus vocātus est. Puella vocāta est.</span>Der Sklave ist gerufen worden. Das Mädchen
+              ist gerufen worden.
+            </blockquote>
+            <p>
+              Die Endungen siehst du zum Beispiel bei der
+              <a href="/tabellen.html#konjugation-k">konsonantischen Konjugation</a>.
+            </p>
+          </section>
+        </section>
+        <section>
+          <h2 id="satzbau">Für Fortgeschrittene</h2>
+          <section class="thema">
+            <h3 id="deponentien">Deponentien</h3>
+            <p>
+              Ein Deponens (Mehrzahl: Deponentien) ist ein Verb, das passiv aussieht, aber aktiv übersetzt wird. Der
+              Name kommt von dēpōnere, ablegen: Diese Verben haben ihre aktiven Formen gewissermassen abgelegt.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Steht ein Verb im Wörterbuch mit der Endung -or, zum Beispiel hortor, dann ist es
+              ein Deponens. Übersetze es aktiv.
+            </p>
+            <blockquote class="beispiel"><span lang="la">Mīlitēs hortātur.</span>Er ermahnt die Soldaten.</blockquote>
+            <blockquote class="beispiel">
+              <span lang="la">Mīlitēs hortātus est.</span>Er hat die Soldaten ermahnt.
+            </blockquote>
+            <p>
+              Einige Verben sind nur zur Hälfte so. Sie heissen Semideponentien: <i lang="la">audeō</i> (ich wage) hat
+              im Präsens aktive Formen, im Perfekt aber <i lang="la">ausus sum</i> (ich habe gewagt). Die Formen
+              gleichen dem Passiv der <a href="/tabellen.html#verben">Konjugationen</a>.
+            </p>
+          </section>
+          <section class="thema">
+            <h3 id="partizipien">Partizipien</h3>
+            <p>
+              Ein Partizip ist eine Verbform, die wie ein Adjektiv gebraucht wird, zum Beispiel „lachend“ oder
+              „gerufen“. Latein verwendet Partizipien viel häufiger als das Deutsche.
+            </p>
+            <div class="tabelle" tabindex="0" role="region" aria-label="Die drei Partizipien">
+              <table class="text">
+                <thead>
+                  <tr>
+                    <td>Partizip</td>
+                    <th scope="col">Bedeutung</th>
+                    <th scope="col">Beispiel</th>
+                    <th scope="col">Übersetzung</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Präsens Aktiv</th>
+                    <td>gleichzeitig</td>
+                    <td lang="la">vocāns, vocantis</td>
+                    <td>rufend</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Perfekt Passiv</th>
+                    <td>vorher geschehen</td>
+                    <td lang="la">vocātus, -a, -um</td>
+                    <td>gerufen</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Futur Aktiv</th>
+                    <td>steht bevor</td>
+                    <td lang="la">vocātūrus, -a, -um</td>
+                    <td>einer, der rufen wird</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="merke">
+              <strong>Merke:</strong> Übersetze ein Partizip am besten mit einem Nebensatz: mit „der“, „die“, „das“,
+              „während“, „nachdem“, „weil“ oder „obwohl“.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">Servus ā dominō vocātus venit.</span>Der Sklave kommt, weil er vom Herrn gerufen worden
+              ist.
+            </blockquote>
+            <blockquote class="beispiel">
+              <span lang="la">Puella rīdēns intrat.</span>Das Mädchen kommt lachend herein.
+            </blockquote>
+            <p>Partizipien werden wie <a href="/tabellen.html#adjektive">Adjektive</a> dekliniert.</p>
+          </section>
+          <section class="thema">
+            <h3 id="aci">AcI: Akkusativ mit Infinitiv</h3>
+            <p>
+              AcI ist die Abkürzung für lateinisch <i lang="la">accūsātīvus cum īnfīnītīvō</i>, auf Deutsch „Akkusativ
+              mit Infinitiv“. Der Infinitiv ist die Grundform des Verbs, zum Beispiel „kommen“. Im Deutschen gibt es das
+              auch: „Ich höre dich kommen.“ Latein benutzt diese Bauweise nach fast allen Verben des Sagens, Denkens,
+              Wissens und Fühlens.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Mache aus dem AcI einen Satz mit „dass“. Der Akkusativ wird zum Subjekt, der
+              Infinitiv zum Verb.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">Sciō amīcum venīre.</span>Ich weiss, dass der Freund kommt.
+            </blockquote>
+            <p>Der Infinitiv zeigt das Zeitverhältnis zum Hauptsatz:</p>
+            <div class="tabelle" tabindex="0" role="region" aria-label="Zeitverhältnis im AcI">
+              <table class="text">
+                <thead>
+                  <tr>
+                    <td>Infinitiv</td>
+                    <th scope="col">Zeitverhältnis</th>
+                    <th scope="col">Beispiel</th>
+                    <th scope="col">Übersetzung</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Präsens</th>
+                    <td>gleichzeitig</td>
+                    <td lang="la">Sciō amīcum venīre.</td>
+                    <td>Ich weiss, dass der Freund kommt.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Perfekt</th>
+                    <td>vorher</td>
+                    <td lang="la">Sciō amīcum vēnisse.</td>
+                    <td>Ich weiss, dass der Freund gekommen ist.</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Futur</th>
+                    <td>nachher</td>
+                    <td lang="la">Sciō amīcum ventūrum esse.</td>
+                    <td>Ich weiss, dass der Freund kommen wird.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Meint das Pronomen dieselbe Person wie das Subjekt des Hauptsatzes, steht <i lang="la">sē</i>:
+              <i lang="la">Dīcit sē venīre</i>, er sagt, dass er (selbst) kommt. Siehe
+              <a href="/tabellen.html#pronomen-person">Personalpronomen</a>.
+            </p>
+          </section>
+          <section class="thema">
+            <h3 id="ablativus-absolutus">Ablativus absolutus</h3>
+            <p>
+              Der Ablativus absolutus heisst übersetzt „losgelöster Ablativ“. Er besteht meist aus einem Nomen und einem
+              Partizip, die beide im Ablativ stehen. Zusammen bilden sie eine Angabe, die vom übrigen Satz unabhängig
+              ist: wann, warum oder unter welchen Umständen etwas geschieht.
+            </p>
+            <p class="merke">
+              <strong>Merke:</strong> Nomen und Partizip im Ablativ ohne Präposition: Übersetze mit einem Nebensatz.
+              Beim Partizip Perfekt passt oft „nachdem“, beim Partizip Präsens „während“.
+            </p>
+            <blockquote class="beispiel">
+              <span lang="la">Urbe captā mīlitēs discessērunt.</span>Nachdem die Stadt erobert worden war, zogen die
+              Soldaten ab.
+            </blockquote>
+            <blockquote class="beispiel">
+              <span lang="la">Sōle oriente profectī sunt.</span>Als die Sonne aufging, brachen sie auf.
+            </blockquote>
+            <p>Manchmal steht statt des Partizips ein zweites Nomen:</p>
+            <blockquote class="beispiel">
+              <span lang="la">Cicerōne cōnsule</span>unter dem Konsulat Ciceros, wörtlich: als Cicero Konsul war
+            </blockquote>
+            <p>
+              Oft klingt auch ein Hauptwort gut: „nach der Eroberung der Stadt“, „bei Sonnenaufgang“. Die Endungen des
+              Ablativs stehen bei den <a href="/tabellen.html#nomen">Nomen</a>.
+            </p>
+          </section>
+        </section>
+      </div>
+    </main>
+    <!--FUSS-->
+  </body>
+</html>

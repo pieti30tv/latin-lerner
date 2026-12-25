@@ -1,0 +1,21 @@
+{"w":"ab","p":"prep","x":"ab (+ ablative)"}
+{"w":"neuter","p":"adj","x":"neuter (feminine neutra, neuter neutrum); first/second-declension adjective (nominative masculine singular in -er, pronominal declension)"}
+{"w":"rex","p":"noun","x":"rēx m (genitive rēgis, feminine rēgīna); third declension","f":["rēx","rēgis","rēgī","rēgem","rēx","rēge","rēgēs","rēgum","rēgibus","rēgēs","rēgēs","rēgibus"]}
+{"w":"edo","p":"verb","x":"edō (present infinitive edere or ēsse, perfect active ēdī, supine ēsum or ēssum or ēstum); third conjugation, irregular alternative forms"}
+{"w":"edo","p":"verb","x":"ēdō (present infinitive ēdere, perfect active ēdidī, supine ēditum); third conjugation"}
+{"w":"venio","p":"verb","x":"veniō (present infinitive venīre, perfect active vēnī, supine ventum); fourth conjugation, impersonal in the passive"}
+{"w":"sum","p":"verb","x":"sum (present infinitive esse, perfect active fuī, future active participle futūrus); irregular conjugation, suppletive, no passive, no supine stem except in the future active participle, no gerund"}
+{"w":"audeo","p":"verb","x":"audeō (present infinitive audēre, perfect active ausī or ausus sum, supine ausum); second conjugation, optionally semi-deponent"}
+{"w":"amo","p":"verb","x":"amō (present infinitive amāre, perfect active amāvī, supine amātum); first conjugation","tr":1}
+{"w":"amo","p":"noun","x":"amō f (genitive amōnis); third declension","f":["amō","amōnis","amōnī","amōnem","amō","amōne","amōnēs","amōnum","amōnibus","amōnēs","amōnēs","amōnibus"]}
+{"w":"dexter","p":"adj","x":"dexter (feminine dextra or dextera, neuter dextrum or dexterum, comparative dexterior, superlative dextimus); first/second-declension adjective (nominative masculine singular in -er; two different stems)"}
+{"w":"a","p":"prep","x":"ā (+ ablative)"}
+{"w":"a","p":"noun","x":"ā n sg or f sg (indeclinable, no genitive)"}
+{"w":"acer","p":"adj","x":"ācer (feminine ācris, neuter ācre, comparative ācrior, superlative ācerrimus, adverb ācriter); third-declension three-termination adjective"}
+{"w":"acer","p":"noun","x":"acer n (genitive aceris); third declension","f":["acer","aceris","acerī","acer","acer","acere","acera","acerum","aceribus","acera","acera","aceribus"]}
+{"w":"hortor","p":"verb","x":"hortor (present infinitive hortārī or hortārier, perfect active hortātus sum); first conjugation, deponent"}
+{"w":"castra","p":"noun","x":"castra n pl (genitive castrōrum); second declension","f":["","","","","","","castra","castrōrum","castrīs","castra","castra","castrīs"]}
+{"w":"ingens","p":"adj","x":"ingēns (genitive ingentis, comparative ingentior, superlative ingentissimus); third-declension one-termination adjective"}
+{"w":"capio","p":"verb","x":"capiō (present infinitive capere, perfect active cēpī, supine captum); third (-iō variant) conjugation"}
+{"w":"capio","p":"noun","x":"capiō f (genitive capiōnis); third declension","f":["capiō","capiōnis","capiōnī","capiōnem","capiō","capiōne","capiōnēs","capiōnum","capiōnibus","capiōnēs","capiōnēs","capiōnibus"]}
+{"w":"oportet","p":"verb","x":"oportet (present infinitive oportēre, perfect active oportuit); second conjugation, impersonal, no passive, no supine stem"}
