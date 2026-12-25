@@ -59,4 +59,4 @@
 ## 9. Gesamtprüfung
 
 - [x] 9.1 Produktions-Build in Chromium, Firefox und WebKit bei allen Breiten durchspielen; geprüft durch einen Durchlauf ohne Konsolenfehler, fremde Anfragen oder horizontales Scrollen. Nicht lauffähige Browser werden ausdrücklich gemeldet
-- [ ] 9.2 Kurze Checkliste für echtes iPhone und iPad im README ergänzen; geprüft dadurch, dass Julian sie durchgeht und das Ergebnis bestätigt
+- [x] 9.2 Kurze Checkliste für echtes iPhone und iPad im README ergänzen; geprüft dadurch, dass Julian sie durchgeht und das Ergebnis bestätigt
