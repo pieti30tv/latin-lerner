@@ -49,6 +49,12 @@ function* ausAdjektiv(formen, zusatz) {
   for (const g of ["m", "f", "n"]) yield* ausTabelle(tabellen[g], ` ${GENERA[g]}${zusatz}`);
 }
 
+const NAMENSENDUNGEN = ["ī", "ō", "um", "e", "a", "ae", "am", "ōrum", "ārum", "īs", "ōs", "ās"];
+const NEBENFORMEN = {
+  sē: [["sēsē", "Akkusativ oder Ablativ (verstärkte Form)"]],
+  mīlle: [["mīlia", "Nominativ oder Akkusativ Plural"], ["mīlium", "Genitiv Plural"], ["mīlibus", "Dativ oder Ablativ Plural"], ["mīllia", "Nominativ oder Akkusativ Plural"]],
+};
+
 const usAUm = (stamm) => ({ m: stamm + "us", f: stamm + "a", n: stamm + "um" });
 export const komparativFormen = (k) => ({ m: k, f: k, n: k.replace(/or$/, "us") });
 const superlativFormen = (s) => usAUm(s.replace(/us$/, ""));
@@ -91,6 +97,11 @@ export function* alleFormen(e) {
           if (f && !/ (?:s|e)/.test(f)) yield [ohneTrenner(f), `${PERSONEN[i]} ${ZEITEN[zeit]}${art}`];
     }
     for (const [i, f] of (k.imperativ ?? []).entries()) yield [ohneTrenner(f), `Imperativ ${i ? "Plural" : "Singular"}`];
+    const mehrere = k.imperativ?.[1] && ohneTrenner(k.imperativ[1]);
+    if (mehrere?.endsWith("te")) {
+      yield [mehrere.slice(0, -1) + "ō", "Imperativ Futur Singular"];
+      yield [mehrere.slice(0, -1) + "ōte", "Imperativ Futur Plural"];
+    }
     const { ppa, ppp, pfa, gerundivum, gerundium } = k.nominal;
     for (const name of ["infPraesensAktiv", "infPraesensPassiv", "infPerfektAktiv"])
       if (k.nominal[name] && !k.nominal[name].includes(" ")) yield [ohneTrenner(k.nominal[name]), NOMINAL[name].replace(" Aktiv", deponens ? "" : " Aktiv")];
@@ -103,6 +114,38 @@ export function* alleFormen(e) {
       yield [stamm + "ī", "Gerundium, Genitiv"];
       yield [stamm + "um", "Gerundium, Akkusativ"];
       yield [stamm + "ō", "Gerundium, Dativ oder Ablativ"];
+    }
+  }
+
+  // Im Georges-Artikel miterklärte Schreibweisen und Ableitungen
+  for (const x of e.u ?? []) {
+    yield [x, "Nebenform oder Ableitung, im Artikel erklärt"];
+    // Rōmānus unter Rōma: Eigennamen auf -us, -a, -um werden regelmässig gebeugt
+    if (/^\p{Lu}.*..us$/u.test(x)) for (const endung of NAMENSENDUNGEN) yield [x.slice(0, -2) + endung, `Form von ${x}, im Artikel erklärt`];
+    if (/^\p{Lu}.*ius$/u.test(x)) yield [x.slice(0, -3) + "ī", `Form von ${x}, im Artikel erklärt`];
+  }
+  for (const [form, als] of NEBENFORMEN[e.a === "verb" || e.a === "pron" || e.a === "num" ? e.l : ""] ?? []) yield [form, als];
+
+  // Kurzformen: amāsse, audīsset, amāvēre
+  const stamm = e.v && e.v.art !== "deponens" && e.v.art !== "semi" ? e.v.perfekt : null;
+  if (stamm) {
+    const k = konjugiere(e.v).aktiv;
+    if (!e.v.unpersoenlich) yield [stamm + "ēre", "3. Person Plural Perfekt Indikativ Aktiv (Nebenform)"];
+    if (/[āēīōū]v$/.test(stamm)) {
+      const kuerze = (f) => {
+        const lang = ohneTrenner(f);
+        if (!lang.startsWith(stamm)) return null;
+        const rest = lang.slice(stamm.length), vokal = stamm.slice(0, -1);
+        if (/^is/.test(rest)) return vokal + rest.slice(1);
+        if (/^[eē]r/.test(rest)) return /ī$/.test(vokal) ? vokal.slice(0, -1) + "i" + rest : vokal + rest.slice(1);
+        return /ī$/.test(vokal) && /^i/.test(rest) ? vokal.slice(0, -1) + "i" + rest : null;
+      };
+      for (const zeit of ["perfekt", "plusquamperfekt", "futur2", "kPerfekt", "kPlusquamperfekt"])
+        for (const [i, f] of (k?.[zeit] ?? []).entries()) {
+          const kurz = f && kuerze(f);
+          if (kurz) yield [kurz, `${PERSONEN[i]} ${ZEITEN[zeit]} Aktiv (Kurzform)`];
+        }
+      yield [stamm.slice(0, -1) + "sse", "Infinitiv Perfekt Aktiv (Kurzform)"];
     }
   }
 

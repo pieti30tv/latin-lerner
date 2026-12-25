@@ -1,8 +1,9 @@
 // Suchlogik ohne Browser-Abhängigkeiten. "lade(pfad)" liefert eine Datendatei als Objekt.
-import { normDeutsch, normLatein, teildatei } from "../latin/normalize.js";
+import { eintragsdatei, normDeutsch, normLatein, teildatei } from "../latin/normalize.js";
 import { alleFormen } from "./formen.js";
 
 const OHNE_RANG = 100000;
+const MAX_WOERTER = 40;
 const VORSPANN = /^(?:(?:der|die|das|den|dem|des|ein|eine|einen|einem|einer|sich|etwas|jemanden|jemandem|zu|im|in)\s)+(?=\S)/;
 
 /** Zerlegt eine Kurzbedeutung in Suchbegriffe: "König, Fürst; Leiter" */
@@ -31,6 +32,31 @@ export function distanz(a, b, max) {
   return vorher[b.length];
 }
 
+const ENKLITIKA = [
+  { ende: "que", silbe: "-que", bedeutung: "und" },
+  { ende: "ue", silbe: "-ve", bedeutung: "oder" },
+  { ende: "ne", silbe: "-ne", bedeutung: "eine Frage anzeigt" },
+];
+
+/** "uirumque" → { wort: "uirum", silbe: "-que", bedeutung: "und" } */
+export function trenneEnklitikon(norm) {
+  const treffer = ENKLITIKA.find(({ ende }) => norm.endsWith(ende) && norm.length > ende.length + 1);
+  return treffer ? { wort: norm.slice(0, -treffer.ende.length), silbe: treffer.silbe, bedeutung: treffer.bedeutung } : null;
+}
+
+// Unangeglichene Schreibung mancher Textausgaben: conloquium, adpello, inmitto
+const ANGLEICHUNG = [[/^conl/, "coll"], [/^conr/, "corr"], [/^con(?=[mbp])/, "com"], [/^inl/, "ill"], [/^inr/, "irr"], [/^in(?=[mbp])/, "im"], [/^ad([cfglprt])/, "a$1$1"], [/^ads(?=[aeiou])/, "ass"], [/^ads(?=[cpt])/, "as"], [/^adque$/, "atque"], [/^sub([cfgp])/, "su$1$1"], [/^obp/, "opp"], [/^exs/, "ex"], [/^ex(?=[aeiout])/, "exs"]];
+
+/** Andere Schreibweisen und abgetrennte Silben, der Reihe nach zu versuchen. */
+export function ersatzformen(norm) {
+  const angeglichen = (w) => ANGLEICHUNG.filter(([von]) => von.test(w)).map(([von, zu]) => w.replace(von, zu));
+  const teil = trenneEnklitikon(norm);
+  return [...angeglichen(norm).map((wort) => ({ wort })), ...(teil ? [teil, ...angeglichen(teil.wort).map((wort) => ({ ...teil, wort }))] : [])];
+}
+
+/** Wörter einer Eingabe ohne Satzzeichen und Ziffern. */
+export const zerlegeText = (text) => text.normalize("NFC").match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
+
 export const schluessel = (grundform) => normLatein(grundform).replace(/^-/, "");
 
 export function erstelleWoerterbuch(index, lade) {
@@ -38,14 +64,19 @@ export function erstelleWoerterbuch(index, lade) {
   // Suchbegriff -> [[id, Stelle in der Bedeutung]]
   const deutsch = new Map();
   for (const e of eintraege)
-    suchbegriffe(e.kurz).forEach((begriff, stelle) => {
+    (e.kurz.startsWith("siehe ") ? [] : suchbegriffe(e.kurz)).forEach((begriff, stelle) => {
       for (const b of new Set([begriff, begriff.replace(VORSPANN, "")])) {
         if (!deutsch.has(b)) deutsch.set(b, []);
         deutsch.get(b).push([e.id, stelle]);
       }
     });
 
-  const nachRang = (x, y) => x.r - y.r || x.norm.length - y.norm.length || (x.norm < y.norm ? -1 : 1);
+  const nachNorm = new Map();
+  for (const e of eintraege) nachNorm.set(e.norm, [...(nachNorm.get(e.norm) ?? []), e]);
+
+  // Reine Verweise ("siehe …") stehen hinter Einträgen mit eigener Bedeutung
+  const verweis = (e) => (e.kurz.startsWith("siehe ") ? 1 : 0);
+  const nachRang = (x, y) => x.r - y.r || verweis(x) - verweis(y) || x.norm.length - y.norm.length || (x.norm < y.norm ? -1 : 1);
 
   function lateinisch(q) {
     const exakt = [];
@@ -88,6 +119,30 @@ export function erstelleWoerterbuch(index, lade) {
       .map((e) => ({ ...e, genau: stufe(e.id) < 2 }));
   }
 
+  /** Einträge zu einer lateinischen Grund- oder gebeugten Form. */
+  async function finde(la) {
+    const exakt = [...(nachNorm.get(la) ?? [])].sort(nachRang);
+    if (!/^[a-z]+(?: [a-z]+)*$/.test(la)) return exakt;
+    const datei = await lade(`forms/${teildatei(la)}.json`);
+    const bekannt = new Set(exakt.map((e) => e.id));
+    const gebeugt = (Object.hasOwn(datei, la) ? datei[la] : []).filter((id) => !bekannt.has(id < 0 ? ~id : id));
+    // ~id: Das Wort wird in diesem Artikel nur miterklärt
+    const eigene = gebeugt.filter((id) => id >= 0).map((id) => eintraege[id]);
+    const erklaert = gebeugt.filter((id) => id < 0).map((id) => eintraege[~id]);
+    return [...exakt, ...eigene.sort(nachRang), ...erklaert.sort(nachRang)];
+  }
+
+  /** Wie finde, versucht sonst andere Schreibweisen und trennt -que, -ne und -ve ab. */
+  async function findeAuch(la) {
+    const direkt = await finde(la);
+    if (direkt.length) return { latein: direkt, wort: la };
+    for (const ersatz of ersatzformen(la)) {
+      const latein = await finde(ersatz.wort);
+      if (latein.length) return { latein, ...ersatz };
+    }
+    return { latein: [], wort: la };
+  }
+
   return {
     anzahl: eintraege.length,
 
@@ -103,23 +158,34 @@ export function erstelleWoerterbuch(index, lade) {
       return [...new Map(liste.map((e) => [e.id, e])).values()].slice(0, 8);
     },
 
-    /** Vollständige Suche: lateinische Grund- und gebeugte Formen, deutsche Bedeutungen. */
+    /**
+     * Vollständige Suche: lateinische Grund- und gebeugte Formen, deutsche Bedeutungen.
+     * "wort" ist die gefundene Schreibweise, "silbe" eine abgetrennte Nachsilbe.
+     */
     async suche(eingabe) {
       const la = schluessel(eingabe);
-      const { exakt, beginn } = lateinisch(la);
-      let ids = [];
-      if (/^[a-z]+(?: [a-z]+)*$/.test(la)) {
-        const datei = await lade(`forms/${teildatei(la)}.json`);
-        ids = Object.hasOwn(datei, la) ? datei[la] : [];
-      }
-      const bekannt = new Set(exakt.map((e) => e.id));
-      const gebeugt = ids.filter((id) => !bekannt.has(id)).map((id) => eintraege[id]).sort(nachRang);
-      return { latein: [...exakt, ...gebeugt], beginn, deutsch: ausDeutsch(normDeutsch(eingabe)) };
+      const { beginn } = lateinisch(la);
+      const deutsch = ausDeutsch(normDeutsch(eingabe));
+      const treffer = beginn.length || deutsch.some((e) => e.genau) ? { latein: await finde(la), wort: la } : await findeAuch(la);
+      return { ...treffer, beginn, deutsch };
+    },
+
+    /** Schlägt jedes Wort einzeln nach, in der Reihenfolge der Eingabe. */
+    async text(eingabe) {
+      const alle = zerlegeText(eingabe);
+      const woerter = alle.slice(0, MAX_WOERTER);
+      const zeilen = await Promise.all(woerter.map(async (wort) => {
+        const fund = await findeAuch(normLatein(wort));
+        const deutsch = fund.latein.length ? [] : ausDeutsch(normDeutsch(wort)).filter((e) => e.genau).slice(0, 3);
+        const eintraege = await Promise.all(fund.latein.slice(0, 3).map((t) => this.eintrag(t.id)));
+        return { eingabe: wort, ...fund, eintraege, deutsch };
+      }));
+      return { zeilen, wendungen: passendeWendungen(zeilen), weggelassen: alle.length - woerter.length };
     },
 
     /** Vollständigen Eintrag laden. */
     async eintrag(id) {
-      const datei = await lade(`entries/${teildatei(eintraege[id].norm)}.json`);
+      const datei = await lade(`entries/${eintragsdatei(id)}.json`);
       return datei[id];
     },
 
@@ -137,6 +203,21 @@ export function erstelleWoerterbuch(index, lade) {
       return [...treffer].sort(([a, x], [b, y]) => x - y || nachRang(eintraege[a], eintraege[b])).slice(0, 6).map(([id]) => eintraege[id]);
     },
   };
+}
+
+/** Wendungen, deren Wörter alle in der Eingabe stehen, auch gebeugt: "gratias egit" passt zu "gratias agere". */
+function passendeWendungen(zeilen) {
+  const vorhanden = new Set(zeilen.flatMap((z) => [z.wort, ...z.eintraege.flatMap((e) => [e.l, e.sf?.[0]])].filter(Boolean).map(schluessel)));
+  const gesucht = zeilen.map((z) => new Set([z.wort, ...z.eintraege.flatMap((e) => [e.l, e.sf?.[0]])].filter(Boolean).map(schluessel)));
+  const funde = new Map();
+  for (const e of zeilen.flatMap((z) => z.eintraege))
+    for (const [la, de] of e.z ?? []) {
+      const teile = zerlegeText(la).map(normLatein);
+      const enthalten = teile.length > 1 && teile.every((w) => vorhanden.has(w));
+      const umfasst = zeilen.length > 1 && gesucht.every((g) => teile.some((w) => g.has(w)));
+      if (enthalten || umfasst) funde.set(la, de);
+    }
+  return [...funde].slice(0, 8);
 }
 
 /** Bestimmungen der gesuchten Form: [{ form: "rēgis", als: ["Genitiv Singular"] }] */

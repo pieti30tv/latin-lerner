@@ -131,13 +131,55 @@ function sprechweise(e) {
 
 const wiki = (sprache, wort, abschnitt) => `https://${sprache}.wiktionary.org/wiki/${encodeURIComponent(wort.replaceAll(" ", "_"))}#${encodeURIComponent(abschnitt)}`;
 
+const MAX_WENDUNGEN = 8;
+export const wendungsZeile = ([la, de]) => el("li", {}, el("b", { lang: "la" }, la), el("p", {}, de));
+
+/** Liste, deren Rest sich mit einer Taste anzeigen lässt. */
+export function kurzeListe(klasse, liste, zeilenAnsicht, anzahl) {
+  const rest = liste.slice(anzahl);
+  const mehr = rest.length > 0 && el("button", { type: "button", class: "zweitrangig", onclick: () => {
+    const zeilen = rest.map(zeilenAnsicht);
+    mehr.replaceWith(el("ul", { class: `${klasse} aufklappen` }, zeilen));
+    const ziel = zeilen[0].querySelector("a") ?? zeilen[0];
+    if (ziel === zeilen[0]) ziel.tabIndex = -1;
+    ziel.focus();
+  } }, `${rest.length} weitere anzeigen`);
+  return [el("ul", { class: klasse }, liste.slice(0, anzahl).map(zeilenAnsicht)), mehr];
+}
+
+const GLIEDERUNG = /(?<!no\.\s?)(?<=^|[\s–])((?:[IVX]+|[A-H]|\d{1,2}|[a-z]|[α-ω])\)\s*)$/;
+
+/** Artikeltext mit <i> (Deutsch) und <b> (Stichwörter), ein Absatz je Gliederungspunkt. */
+export function artikelText(html) {
+  const absaetze = [[]];
+  let art = null;
+  for (const stueck of html.split(/(<\/?[ib]>)/)) {
+    const marke = /^<(\/?)([ib])>$/.exec(stueck);
+    if (marke) art = marke[1] ? null : marke[2];
+    else if (art) absaetze.at(-1).push(art === "b" ? el("b", { lang: "la" }, stueck) : el("span", { class: "deutsch" }, stueck));
+    else if (stueck) {
+      const punkt = GLIEDERUNG.exec(stueck);
+      absaetze.at(-1).push(punkt ? stueck.slice(0, punkt.index) : stueck);
+      if (punkt) absaetze.push([punkt[1]]);
+    }
+  }
+  return absaetze.map((a) => el("p", {}, a));
+}
+
+function georges(e) {
+  if (!e.x) return null;
+  const adresse = `http://www.zeno.org/Georges-1913/A/${encodeURIComponent(e.gl.normalize("NFD").replace(/\p{M}/gu, ""))}`;
+  return el("section", {}, ausklappen("Ganzer Artikel im Georges (1913)", false, el("div", { class: "artikel" }, e.x.map((html) => el("div", {}, artikelText(html))), el("p", {}, el("a", { href: adresse }, "Artikel auf zeno.org ansehen")))));
+}
+
 /** @param {string} [eingabe] gesuchtes Wort, um eine gebeugte Form zu erklären */
 export function eintragAnsicht(e, eingabe = "") {
   const g = grammatik(e);
   const funde = eingabe ? bestimme(e, eingabe) : [];
   const quellen = [];
+  if (e.x) quellen.push("Georges 1913");
   if (e.w) quellen.push(el("a", { href: wiki("de", e.w, `${e.w} (Latein)`) }, "deutsches Wiktionary"));
-  if (e.en) quellen.push(el("a", { href: wiki("en", e.en, "Latin") }, e.w ? "englisches Wiktionary (Formen)" : "englisches Wiktionary (Formen, Übersetzung ergänzt)"));
+  if (e.en) quellen.push(el("a", { href: wiki("en", e.en, "Latin") }, e.w || e.x ? "englisches Wiktionary (Formen)" : "englisches Wiktionary (Formen, Übersetzung ergänzt)"));
   return el(
     "article",
     { class: "eintrag" },
@@ -146,9 +188,11 @@ export function eintragAnsicht(e, eingabe = "") {
       el("p", { class: "wortart" }, [WORTARTEN[e.a] ?? "Wort", ...(e.g ?? []).map((x) => GENERA[x])].join(", ")),
       funde.map(({ form, als }) => el("p", { class: "fund" }, el("b", { lang: "la" }, form), " ist hier: ", als.slice(0, 6).join("; "), als.length > 6 ? " und weitere" : ""))),
     el("section", {}, el("h3", {}, e.b.length > 1 ? "Bedeutungen" : "Bedeutung"),
-      e.b.length > 1 ? el("ol", {}, e.b.map(bedeutung)) : el("p", {}, ...inhaltVon(e.b[0]))),
+      e.b.length > 1 ? el("ol", {}, e.b.map(bedeutung)) : el("p", {}, ...(e.s ? ["siehe ", el("a", { href: `/?q=${encodeURIComponent(e.s)}`, lang: "la" }, e.s)] : inhaltVon(e.b[0])))),
+    e.z ? el("section", {}, el("h3", {}, "Wendungen"), kurzeListe("wendungen", e.z, wendungsZeile, MAX_WENDUNGEN)) : null,
     sprechweise(e),
     (g.zeilen.length || g.tabellen.length) ? el("section", {}, el("h3", {}, "Grammatik"), g.zeilen.length ? el("dl", {}, g.zeilen) : null, g.tabellen) : null,
+    georges(e),
     quellen.length ? el("p", { class: "quelle" }, "Quelle: ", quellen.flatMap((q, i) => (i ? [", ", q] : [q]))) : null,
   );
 }
@@ -158,4 +202,33 @@ const bedeutung = (b) => el("li", {}, ...inhaltVon(b));
 /** Kurzer Treffer in einer Liste. */
 export function trefferZeile(t) {
   return el("li", {}, el("a", { href: `/?q=${encodeURIComponent(t.l)}` }, el("b", { lang: "la" }, t.l), " ", el("span", { class: "wortart" }, WORTARTEN[t.a] ?? "")), el("p", {}, t.kurz));
+}
+
+/** Ein Wort eines nachgeschlagenen Satzes mit seinen besten Treffern. */
+export function wortAnsicht(z) {
+  const treffer = z.eintraege.map((e) => {
+    const als = bestimme(e, z.wort).flatMap((f) => f.als);
+    return el("li", {},
+      el("a", { href: `/?q=${encodeURIComponent(e.l)}` }, el("b", { lang: "la" }, e.l)), " ", el("span", { class: "wortart" }, WORTARTEN[e.a] ?? ""),
+      el("p", {}, e.b.slice(0, 3).map((b) => b.t).join("; ")),
+      als.length ? el("p", { class: "form" }, als.slice(0, 3).join("; "), als.length > 3 ? " und weitere" : "") : null);
+  });
+  return el("section", { class: "wort" },
+    el("h3", { lang: "la" }, z.eingabe),
+    z.silbe && el("p", { class: "form" }, ...silbenText(z)),
+    treffer.length || z.deutsch.length
+      ? el("ul", { class: "treffer" }, treffer.length ? treffer : z.deutsch.map(trefferZeile))
+      : el("p", {}, "Nicht gefunden. Nachschlagen bei ", ...onlineLinks(z.eingabe).flatMap((a, i) => (i ? [", ", a] : [a])), "."));
+}
+
+export const silbenText = (z) => ["Die angehängte Silbe ", el("b", { lang: "la" }, z.silbe), z.silbe === "-ne" ? " zeigt eine Frage an." : ` bedeutet „${z.bedeutung}“.`];
+
+/** Links mit eingesetztem Wort. Erst beim Anklicken geht eine Anfrage hinaus. */
+export function onlineLinks(wort) {
+  const w = encodeURIComponent(wort.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase());
+  return [
+    ["Frag Caesar", `https://www.frag-caesar.de/lateinwoerterbuch/${w}-uebersetzung.html`],
+    ["PONS", `https://de.pons.com/%C3%BCbersetzung/latein-deutsch/${w}`],
+    ["englisches Wiktionary", `https://en.wiktionary.org/wiki/${w}#Latin`],
+  ].map(([name, href]) => el("a", { href, rel: "noreferrer" }, name));
 }

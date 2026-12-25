@@ -597,6 +597,47 @@ details[open] > summary::before {
   transform: rotate(90deg);
 }
 
+.wendungen {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wendungen li,
+.eintrag .wendungen li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linie);
+}
+.wendungen + button {
+  margin-top: 12px;
+}
+.artikel {
+  max-width: 68ch;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.artikel p + p {
+  margin-top: 8px;
+}
+.artikel > div + div,
+.artikel > div + p {
+  margin-top: 20px;
+}
+.silbe {
+  margin-top: 12px;
+}
+.artikel b {
+  font-style: italic;
+}
+.artikel .deutsch {
+  font-weight: 600;
+}
+.wort {
+  margin-top: 28px;
+}
+.form {
+  color: var(--leise);
+}
+
 /* ---------- Tabellen ---------- */
 
 .tabellen {

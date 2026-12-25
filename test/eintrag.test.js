@@ -21,9 +21,9 @@ async function zeige(q, art) {
 describe("Nomen", () => {
   test("rēx", async () => {
     const { angaben, titel, a, auf } = await zeige("rex");
-    expect(titel).toEqual(["Bedeutungen", "Aussprache", "Grammatik"]);
+    expect(titel).toEqual(["Bedeutungen", "Wendungen", "Aussprache", "Grammatik"]);
     expect(angaben).toMatchObject({ "Genitiv Singular": "rēgis", Genus: "Maskulinum", Deklination: "3. Deklination", Lautschrift: "[reːks]" });
-    expect(auf).toEqual(["Alle Fälle"]);
+    expect(auf).toEqual(["Alle Fälle", "Ganzer Artikel im Georges (1913)"]);
     expect(a.alle("a").find((x) => x.textContent === "3. Deklination").attribute.href).toBe("/tabellen.html#deklination-3");
     expect(a.alle("a").some((x) => x.attribute.href.startsWith("https://de.wiktionary.org/wiki/rex#"))).toBe(true);
   });
@@ -90,7 +90,9 @@ test("alle Einträge lassen sich darstellen, alle Tabellenlinks haben ein Ziel",
   for (let id = 0; id < index.length; id++) {
     const e = await alleEintraege(id);
     const text = eintragAnsicht(e).textContent;
-    if (/undefined|\bnull\b|NaN|\[object/.test(text)) fehlend.add(`${e.l}: ${/.{0,30}(?:undefined|\bnull\b|NaN|\[object).{0,10}/.exec(text)[0]}`);
+    // "nullā" ist Latein: \b kennt keine Längenzeichen
+    const falsch = /.{0,30}(?:undefined|(?<!\p{L})null(?!\p{L})|NaN|\[object).{0,10}/u.exec(text);
+    if (falsch) fehlend.add(`${e.l}: ${falsch[0]}`);
     const ziel = tabellenZiel(e);
     if (ziel && !anker.has(ziel[1])) fehlend.add(ziel[1]);
   }
