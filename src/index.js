@@ -5,3 +5,5 @@ btn.addEventListener("click", () => {
     .querySelectorAll(".hideable-search")
     .forEach((el) => el.classList.remove("hidden"));
 });
+
+document.getElementById("copyright").textContent = new Date().getFullYear();

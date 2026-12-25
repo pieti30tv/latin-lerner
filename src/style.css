@@ -54,6 +54,12 @@ h1 {
   position: flex;
 }
 
+p {
+  font-family: "Libre Franklin", "Franklin Gothic Heavy", Arial, sans-serif;
+  font-weight: 200;
+  margin: 25px;
+}
+
 button {
   font-family: "Libre Franklin", "Franklin Gothic Heavy", Arial, sans-serif;
   background-color: hsl(49, 77%, 66%);
