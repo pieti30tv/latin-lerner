@@ -3,8 +3,12 @@ import fs from "node:fs";
 import { erstelleWoerterbuch } from "../src/dict/suche.js";
 
 const datei = (pfad) => new URL(`../public/data/${pfad}`, import.meta.url);
-export const lade = async (pfad) =>
-  fs.existsSync(datei(pfad)) ? JSON.parse(fs.readFileSync(datei(pfad), "utf8")) : {};
+// Wie im Browser wird jede Datei nur einmal gelesen
+const speicher = new Map();
+export const lade = async (pfad) => {
+  if (!speicher.has(pfad)) speicher.set(pfad, fs.existsSync(datei(pfad)) ? JSON.parse(fs.readFileSync(datei(pfad), "utf8")) : {});
+  return speicher.get(pfad);
+};
 export const woerterbuch = async () => erstelleWoerterbuch(await lade("index.json"), lade);
 
 class Knoten {

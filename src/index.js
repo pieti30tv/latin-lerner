@@ -1,7 +1,8 @@
 import "./rahmen.js";
 import { el } from "./ansicht/dom.js";
-import { eintragAnsicht, trefferZeile, WORTARTEN } from "./ansicht/eintrag.js";
+import { eintragAnsicht, kurzeListe, onlineLinks, silbenText, trefferZeile, wendungsZeile, wortAnsicht, WORTARTEN } from "./ansicht/eintrag.js";
 import { ladeWoerterbuch } from "./dict/laden.js";
+import { zerlegeText } from "./dict/suche.js";
 
 const formular = document.getElementById("suche");
 const feld = document.getElementById("suchfeld");
@@ -22,19 +23,20 @@ function melde(text, ...inhalt) {
 }
 
 function trefferListe(titel, treffer) {
-  const ul = el("ul", { class: "treffer" }, treffer.slice(0, MAX_ZEILEN).map(trefferZeile));
-  const rest = treffer.slice(MAX_ZEILEN, 100);
-  const mehr = rest.length > 0 && el("button", { type: "button", class: "zweitrangig", onclick: () => {
-    const zeilen = rest.map(trefferZeile);
-    mehr.replaceWith(el("ul", { class: "treffer aufklappen" }, zeilen));
-    zeilen[0].querySelector("a").focus();
-  } }, `${rest.length} weitere anzeigen`);
-  return el("section", { class: "gruppe" }, el("h2", {}, titel), ul, mehr);
+  return el("section", { class: "gruppe" }, el("h2", {}, titel), kurzeListe("treffer", treffer.slice(0, 100), trefferZeile, MAX_ZEILEN));
 }
 
 function startseite() {
   const beispiel = (wort, sprache) => el("a", { href: `/?q=${encodeURIComponent(wort)}`, lang: sprache }, wort);
-  melde("", el("p", { class: "beispiele" }, "Zum Ausprobieren: ", beispiel("rex", "la"), ", ", beispiel("amare", "la"), ", ", beispiel("dexter", "la"), ", ", beispiel("Haus", "de"), " oder eine gebeugte Form wie ", beispiel("regis", "la"), "."));
+  melde("", el("p", { class: "beispiele" }, "Zum Ausprobieren: ", beispiel("rex", "la"), ", ", beispiel("amare", "la"), ", ", beispiel("dexter", "la"), ", ", beispiel("Haus", "de"), " oder eine gebeugte Form wie ", beispiel("regis", "la"), " und ganze Sätze wie ", beispiel("Arma virumque cano", "la"), "."));
+}
+
+function zeigeText({ zeilen, wendungen, weggelassen }) {
+  const gefunden = zeilen.filter((z) => z.eintraege.length || z.deutsch.length).length;
+  melde(`${gefunden} von ${zeilen.length} Wörtern gefunden`,
+    wendungen.length > 0 && el("section", { class: "gruppe" }, el("h2", {}, "Passende Wendungen"), el("ul", { class: "wendungen" }, wendungen.map(wendungsZeile))),
+    el("section", { class: "gruppe" }, el("h2", {}, "Wort für Wort"), zeilen.map(wortAnsicht)),
+    weggelassen > 0 && el("p", { class: "hinweis" }, `Es werden höchstens ${zeilen.length} Wörter auf einmal nachgeschlagen. ${weggelassen} weitere wurden weggelassen.`));
 }
 
 async function zeige(eingabe) {
@@ -50,7 +52,13 @@ async function zeige(eingabe) {
   }, 250);
   try {
     const wb = await ladeWoerterbuch();
-    const { latein, beginn, deutsch } = await wb.suche(q);
+    const { latein, beginn, deutsch, wort, silbe, bedeutung } = await wb.suche(q);
+    if (!latein.length && !deutsch[0]?.genau && zerlegeText(q).length > 1) {
+      const text = await wb.text(q);
+      if (veraltet()) return;
+      clearTimeout(warten);
+      return zeigeText(text);
+    }
     // Ohne lateinischen Treffer wird das beste deutsche Ergebnis ganz gezeigt
     const direkt = !latein.length && deutsch[0]?.genau ? deutsch[0] : null;
     const voll = await Promise.all((direkt ? [direkt] : latein.slice(0, MAX_EINTRAEGE)).map((t) => wb.eintrag(t.id)));
@@ -59,7 +67,7 @@ async function zeige(eingabe) {
     const rest = deutsch.filter((t) => t !== direkt);
     const teile = [];
     if (latein.length) {
-      teile.push(el("section", { class: "gruppe" }, el("h2", {}, "Latein – Deutsch"), voll.map((e) => eintragAnsicht(e, q))));
+      teile.push(el("section", { class: "gruppe" }, el("h2", {}, "Latein – Deutsch"), silbe && el("p", { class: "form silbe" }, ...silbenText({ silbe, bedeutung })), voll.map((e) => eintragAnsicht(e, wort))));
       if (latein.length > MAX_EINTRAEGE) teile.push(trefferListe("Weitere lateinische Treffer", latein.slice(MAX_EINTRAEGE)));
     }
     if (direkt) teile.push(el("section", { class: "gruppe" }, el("h2", {}, "Deutsch – Latein"), eintragAnsicht(voll[0])));
@@ -69,7 +77,7 @@ async function zeige(eingabe) {
     if (anzahl) return melde(`${anzahl} Treffer für ${q}`, ...teile);
 
     const aehnlich = wb.aehnliche(q);
-    melde(`Kein Treffer für ${q}`, el("div", { class: "hinweis" }, el("h2", {}, `Kein Treffer für „${q}“`), el("p", {}, "Prüfe die Schreibweise oder versuche die Grundform des Wortes.")), ...(aehnlich.length ? [trefferListe("Meintest du?", aehnlich)] : []));
+    melde(`Kein Treffer für ${q}`, el("div", { class: "hinweis" }, el("h2", {}, `Kein Treffer für „${q}“`), el("p", {}, "Prüfe die Schreibweise oder versuche die Grundform des Wortes."), el("p", {}, "Nachschlagen bei ", ...onlineLinks(q).flatMap((a, i) => (i ? [", ", a] : [a])), ".")), ...(aehnlich.length ? [trefferListe("Meintest du?", aehnlich)] : []));
   } catch (fehler) {
     clearTimeout(warten);
     if (veraltet()) return;

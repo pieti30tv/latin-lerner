@@ -11,7 +11,7 @@ const gleich = (a, b) => normLatein(a ?? "") === normLatein(b ?? "");
 
 
 /** Deklination aus Nominativ und Genitiv: deus, deī ist die 2., rēs, reī die 5. */
-function deklination(nominativ, genitiv, nurPlural) {
+export function deklination(nominativ, genitiv, nurPlural) {
   if (nurPlural) {
     const n = normLatein(nominativ);
     if (/ārum$|arum$/.test(genitiv) && n.endsWith("ae")) return 1;
@@ -42,7 +42,7 @@ function unregelmaessig(key, ich) {
 
 const STAMM = { a: /ō$|or$/, d: /ō$|or$/, e: /eō$|eor$/, i: /iō$|ior$/, g: /iō$|ior$/, k: /ō$|or$/ };
 
-function verb(key, de, en, ergaenzung, transitiv, bericht) {
+export function verb(key, de, en, ergaenzung, transitiv, bericht) {
   if (ergaenzung?.verb) de = en = null; // von Hand gepflegte Stammformen gelten allein
   const ich = en?.ich ?? de?.ich;
   const v = {};

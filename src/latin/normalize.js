@@ -26,6 +26,9 @@ export function normDeutsch(text) {
   return ohneZeichen(umlaute).replace(/\s+/g, " ").trim();
 }
 
+/** Name der Datei mit einem vollständigen Eintrag: je 16 Einträge zusammen. */
+export const eintragsdatei = (id) => String(id >> 4);
+
 /** Name der Teildatei, in der ein normalisiertes lateinisches Wort liegt. */
 export function teildatei(norm) {
   const treffer = /^[a-z]{1,2}/.exec(norm);

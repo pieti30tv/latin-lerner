@@ -9,18 +9,28 @@ import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { alleFormen } from "../../src/dict/formen.js";
-import { normLatein, teildatei } from "../../src/latin/normalize.js";
+import { eintragsdatei, normLatein, teildatei } from "../../src/latin/normalize.js";
 import { baueEintrag, maengel } from "./eintraege.js";
 import { istGrundform } from "./quelle-de.js";
 import { schluesselEn, verkleinern } from "./quelle-en.js";
+import { mitGeorges } from "./georges-eintraege.js";
+import { lies } from "./quelle-georges.js";
 
 const WURZEL = fileURLToPath(new URL("../../", import.meta.url));
 const CACHE = path.join(WURZEL, "data/.cache");
 const ZIEL = path.join(WURZEL, "public/data");
 const URL_DE = "https://kaikki.org/dewiktionary/Latein/kaikki.org-dictionary-Latein.jsonl";
 const URL_EN = "https://kaikki.org/dictionary/Latin/kaikki.org-dictionary-Latin.jsonl";
-const MINDESTENS = 14000;
-const GRENZE_ERSTE_SUCHE = 1.5e6;
+const URL_GEORGES = "https://raw.githubusercontent.com/Poliorcetes/Georges-Lateinisch-Deutsch/12133d2db3984d951fa40942a836130cb64469fe";
+const SUMMEN_GEORGES = {
+  "georges_teil1.json": "81cae8e3db6e033e196bf8d120b88c98b1d47a279f5b2e0b26dd11b5666159ba",
+  "georges_teil2.json": "2ea10ab73b0574b6992d2e87ab95c7ce670a6d22940e53e8d3818ce8a8735a2a",
+  "georges_teil3.json": "2ca9bdcce14df48aa888aab74d3721bd760191092c72b4aae65ff18bf1fbea24",
+  "georges_teil4.json": "ec2c777357ca5796d664554523d27ffd9b12392019ed73c02ec305341a093de2",
+};
+const MINDESTENS = 55000;
+const GRENZE_ERSTE_SUCHE = 2e6;
+const GRENZE_WEITERE = 3e5;
 const NICHT = new Set(["unknown", "character", "symbol"]);
 
 const json = (datei) => JSON.parse(fs.readFileSync(path.join(WURZEL, datei), "utf8"));
@@ -42,6 +52,22 @@ async function ladeDe() {
   return fs.readFileSync(datei, "utf8").trim().split("\n").map((z) => JSON.parse(z)).filter(istGrundform);
 }
 
+async function ladeGeorges() {
+  const artikel = [];
+  for (const [name, summe] of Object.entries(SUMMEN_GEORGES)) {
+    const datei = path.join(CACHE, "georges", name);
+    if (!fs.existsSync(datei)) {
+      fs.mkdirSync(path.dirname(datei), { recursive: true });
+      await pipeline(await hole(`${URL_GEORGES}/${name}`), fs.createWriteStream(datei + ".teil"));
+      fs.renameSync(datei + ".teil", datei);
+    }
+    const inhalt = fs.readFileSync(datei);
+    if (crypto.createHash("sha256").update(inhalt).digest("hex") !== summe) throw new Error(`${datei} hat nicht den geprüften Inhalt`);
+    artikel.push(...JSON.parse(inhalt).eintraege);
+  }
+  return artikel.map(lies);
+}
+
 async function ladeEn() {
   const datei = path.join(CACHE, "en-klein.jsonl");
   if (!fs.existsSync(datei)) {
@@ -56,14 +82,17 @@ async function ladeEn() {
     fs.renameSync(datei + ".teil", datei);
   }
   const index = new Map();
+  const nachWort = new Map();
   for (const zeile of fs.readFileSync(datei, "utf8").trim().split("\n")) {
     const r = JSON.parse(zeile);
+    const wort = normLatein(r.w);
+    nachWort.set(wort, [...(nachWort.get(wort) ?? []), r]);
     const key = schluesselEn(r);
     if (!key) continue;
     if (!index.has(key)) index.set(key, []);
     index.get(key).push(r);
   }
-  return index;
+  return { enIndex: index, enNachWort: nachWort };
 }
 
 export function sammle({ de, enIndex, ergaenzungen, kern }) {
@@ -114,22 +143,27 @@ export function sammle({ de, enIndex, ergaenzungen, kern }) {
 /** Dateien im Speicher erzeugen: { pfad: inhalt } */
 export function dateien(eintraege) {
   const kurz = (r) => {
+    // Einträge nur aus dem Georges: kürzer, damit der Index klein bleibt
+    const [ziel, grenze] = r.w || r.r || !r.x ? [150, 220] : [60, 110];
     let text = "";
     for (const { t } of r.b) {
-      if (text && text.length + t.length > 150) break;
+      if (text && text.length + t.length > ziel) break;
       text += (text ? "; " : "") + t;
     }
-    return text.length > 220 ? text.slice(0, 217).replace(/\s\S*$/, "") + " …" : text;
+    return text.length > grenze ? text.slice(0, grenze - 3).replace(/\s\S*$/, "") + " …" : text;
   };
   const index = eintraege.map((r) => (r.r ? [r.l, r.a, kurz(r), r.r] : [r.l, r.a, kurz(r)]));
   const inhalt = {};
   const formen = {};
   eintraege.forEach((r, id) => {
-    ((inhalt[teildatei(normLatein(r.l).replace(/^-/, ""))] ??= {})[id] = r);
+    ((inhalt[eintragsdatei(id)] ??= {})[id] = r);
     const eigene = new Set();
     for (const [form] of alleFormen(r)) eigene.add(normLatein(form));
     eigene.delete(normLatein(r.l));
-    for (const f of eigene) if (/^[a-z]/.test(f)) ((formen[teildatei(f)] ??= {})[f] ??= []).push(id);
+    // Nur im Artikel miterklärte Wörter stehen als ~id und kommen in der Suche zuletzt
+    const direkt = new Set();
+    for (const [form] of alleFormen({ ...r, u: undefined })) direkt.add(normLatein(form));
+    for (const f of eigene) if (/^[a-z]/.test(f)) ((formen[teildatei(f)] ??= {})[f] ??= []).push(direkt.has(f) ? id : ~id);
   });
   const aus = { "index.json": JSON.stringify(index) };
   for (const [name, x] of Object.entries(inhalt)) aus[`entries/${name}.json`] = JSON.stringify(x);
@@ -140,8 +174,10 @@ export function dateien(eintraege) {
 
 async function haupt() {
   fs.mkdirSync(CACHE, { recursive: true });
-  const [de, enIndex] = [await ladeDe(), await ladeEn()];
-  const { eintraege, fehler, bericht } = sammle({ de, enIndex, ergaenzungen: json("data/overrides.json"), kern: json("data/core.json") });
+  const [de, { enIndex, enNachWort }, georges] = [await ladeDe(), await ladeEn(), await ladeGeorges()];
+  const { eintraege: grundstock, fehler, bericht } = sammle({ de, enIndex, ergaenzungen: json("data/overrides.json"), kern: json("data/core.json") });
+  const { eintraege, neu, ergaenzt } = mitGeorges(grundstock, georges, enNachWort);
+  console.log(`Georges: ${neu} neue Einträge, ${ergaenzt} ergänzt`);
   fs.writeFileSync(
     path.join(CACHE, "bericht.txt"),
     `WIDERSPRÜCHE (${bericht.widersprueche.length})\n${bericht.widersprueche.join("\n")}\n\nOHNE FORMEN (${bericht.ohneFormen.length})\n${bericht.ohneFormen.join("\n")}\n`,
@@ -155,6 +191,18 @@ async function haupt() {
   const ersteSuche = gz("index.json") + groesste("forms/") + groesste("entries/");
   console.log(`Komprimiert: Index ${gz("index.json")} B, grösste Formendatei ${groesste("forms/")} B, grösste Eintragsdatei ${groesste("entries/")} B`);
   if (ersteSuche > GRENZE_ERSTE_SUCHE) fehler.push(`erste Suche überträgt bis zu ${ersteSuche} Bytes`);
+  // Tatsächlicher Höchstwert: Formendatei und die Dateien der ersten sechs Treffer
+  const groesse = new Map(Object.keys(aus).map((n) => [n, gz(n)]));
+  const nachNorm = new Map();
+  eintraege.forEach((e, id) => nachNorm.set(normLatein(e.l), [...(nachNorm.get(normLatein(e.l)) ?? []), id]));
+  let weitere = 0;
+  for (const name of Object.keys(aus).filter((n) => n.startsWith("forms/")))
+    for (const [form, ids] of Object.entries(JSON.parse(aus[name]))) {
+      const dateinamen = new Set([...(nachNorm.get(form) ?? []), ...ids.map((id) => (id < 0 ? ~id : id))].slice(0, 6).map(eintragsdatei));
+      weitere = Math.max(weitere, [...dateinamen].reduce((s, d) => s + groesse.get(`entries/${d}.json`), groesse.get(name)));
+    }
+  console.log(`Weitere Suchen: höchstens ${weitere} B`);
+  if (weitere > GRENZE_WEITERE) fehler.push(`weitere Suchen übertragen bis zu ${weitere} Bytes`);
   if (fehler.length) {
     console.error(`\nDatenprüfung fehlgeschlagen (${fehler.length}):\n  ${fehler.join("\n  ")}`);
     process.exit(1);
